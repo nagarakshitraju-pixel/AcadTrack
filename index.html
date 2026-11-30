@@ -1,31 +1,14 @@
-package com.acadtrack;
-
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.http.MediaType;
-
-@SpringBootApplication
-@RestController
-public class AcadTrackApplication {
-
-    public static void main(String[] args) {
-        SpringApplication.run(AcadTrackApplication.class, args);
-    }
-
-    @GetMapping(value = "/", produces = MediaType.TEXT_HTML_VALUE)
-    public String home() {
-        return """
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AcadTrack</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AcadTrack - Student Performance System</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -37,12 +20,16 @@ body {
 header {
     background: #173b72;
     color: white;
-    padding: 20px;
     text-align: center;
+    padding: 22px;
+}
+
+header h1 {
+    margin: 0;
 }
 
 main {
-    max-width: 850px;
+    max-width: 900px;
     margin: 30px auto;
     padding: 15px;
 }
@@ -52,18 +39,20 @@ main {
     padding: 22px;
     border-radius: 12px;
     margin-bottom: 20px;
-    box-shadow: 0 3px 12px #00000010;
+    box-shadow: 0 4px 12px #00000012;
 }
 
 input, button {
     padding: 11px;
     margin: 6px 0;
     border-radius: 6px;
-    border: 1px solid #cbd5e1;
     font-size: 15px;
 }
 
-input { width: 100%; }
+input {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+}
 
 button {
     background: #173b72;
@@ -72,7 +61,30 @@ button {
     cursor: pointer;
 }
 
-button:hover { background: #24549a; }
+button:hover {
+    background: #24549a;
+}
+
+.logout {
+    background: #dc2626;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+}
+
+.summary-box {
+    background: #eaf1ff;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.summary-box h2 {
+    margin-bottom: 5px;
+}
 
 table {
     width: 100%;
@@ -81,8 +93,8 @@ table {
 }
 
 th, td {
-    border-bottom: 1px solid #e2e8f0;
     padding: 10px;
+    border-bottom: 1px solid #e2e8f0;
     text-align: left;
 }
 
@@ -90,28 +102,39 @@ td input {
     min-width: 65px;
 }
 
-.summary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+.hidden {
+    display: none;
 }
 
-.summary div {
-    flex: 1;
-    min-width: 130px;
-    background: #eaf1ff;
-    padding: 15px;
-    border-radius: 8px;
+.message {
+    color: #b91c1c;
 }
 
-.hidden { display: none; }
+.progress {
+    background: #e2e8f0;
+    height: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 8px 0 16px;
+}
 
-.message { color: #b91c1c; }
+.progress-bar {
+    background: #2563eb;
+    height: 100%;
+}
 
-@media (max-width: 600px) {
-    main { margin: 10px auto; }
-    table { font-size: 13px; }
-    th, td { padding: 5px; }
+@media(max-width: 600px) {
+    main {
+        margin: 10px auto;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    th, td {
+        padding: 5px;
+    }
 }
 </style>
 </head>
@@ -125,88 +148,103 @@ td input {
 
 <main>
 
-<section id="auth" class="card">
-    <h2>Student Login</h2>
+<!-- Registration and Login -->
+<section id="authSection" class="card">
+    <h2>Student Login / Registration</h2>
 
-    <input id="name" placeholder="Student name">
-    <input id="email" type="email" placeholder="Email address">
-    <input id="password" type="password" placeholder="Password">
+    <input id="studentName" placeholder="Full Name">
+    <input id="studentEmail" type="email" placeholder="Email Address">
+    <input id="studentPassword" type="password" placeholder="Password">
 
-    <button onclick="register()">Register</button>
-    <button onclick="login()">Login</button>
+    <button onclick="registerStudent()">Register</button>
+    <button onclick="loginStudent()">Login</button>
 
     <p id="authMessage" class="message"></p>
-    <p>New student? Enter your details and click Register.</p>
 </section>
 
+<!-- Dashboard -->
 <section id="dashboard" class="hidden">
 
     <div class="card">
-        <h2 id="welcome">Dashboard</h2>
-        <button onclick="logout()">Logout</button>
+        <h2 id="welcomeMessage">Student Dashboard</h2>
+        <button class="logout" onclick="logoutStudent()">Logout</button>
     </div>
 
+    <!-- Summary -->
     <div class="card">
         <h3>Academic Summary</h3>
 
         <div class="summary">
-            <div>
+            <div class="summary-box">
                 <b>Subjects</b>
                 <h2 id="subjectCount">0</h2>
             </div>
 
-            <div>
+            <div class="summary-box">
                 <b>Total Marks</b>
                 <h2 id="totalMarks">0 / 0</h2>
             </div>
 
-            <div>
+            <div class="summary-box">
                 <b>Percentage</b>
                 <h2 id="percentage">0%</h2>
             </div>
 
-            <div>
+            <div class="summary-box">
                 <b>Grade</b>
                 <h2 id="grade">-</h2>
             </div>
         </div>
     </div>
 
+    <!-- Add Subject -->
     <div class="card">
         <h3>Add Subject</h3>
 
-        <input id="subjectName" placeholder="Subject name">
+        <input id="newSubject" placeholder="Enter Subject Name">
         <button onclick="addSubject()">Add Subject</button>
     </div>
 
+    <!-- Marks -->
     <div class="card">
         <h3>Enter / Update Marks</h3>
+        <p>Enter obtained marks and maximum marks for each subject.</p>
 
-        <p>
-            Enter obtained marks and maximum marks for each subject.
-            You can configure the maximum marks.
-        </p>
+        <div style="overflow-x:auto">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Obtained</th>
+                        <th>Maximum</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Subject</th>
-                    <th>Obtained</th>
-                    <th>Maximum</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-
-            <tbody id="marksTable"></tbody>
-        </table>
+                <tbody id="marksTable"></tbody>
+            </table>
+        </div>
 
         <button onclick="saveMarks()">Save Marks</button>
         <p id="saveMessage"></p>
     </div>
 
+    <!-- Performance -->
     <div class="card">
-        <h3>Subject Performance</h3>
-        <div id="performance"></div>
+        <h3>Subject-wise Performance</h3>
+        <div id="performanceSection"></div>
+    </div>
+
+    <!-- Grade scheme -->
+    <div class="card">
+        <h3>Grade Scheme</h3>
+        <p>A+ : 90% and above</p>
+        <p>A : 80% - 89%</p>
+        <p>B : 70% - 79%</p>
+        <p>C : 60% - 69%</p>
+        <p>D : 50% - 59%</p>
+        <p>E : 40% - 49%</p>
+        <p>F : Below 40%</p>
     </div>
 
 </section>
@@ -219,10 +257,10 @@ function getStudents() {
     return JSON.parse(localStorage.getItem("acadtrack_students") || "{}");
 }
 
-function register() {
-    const name = document.getElementById("name").value.trim();
-    const email = document.getElementById("email").value.trim().toLowerCase();
-    const password = document.getElementById("password").value;
+function registerStudent() {
+    const name = document.getElementById("studentName").value.trim();
+    const email = document.getElementById("studentEmail").value.trim().toLowerCase();
+    const password = document.getElementById("studentPassword").value;
 
     if (!name || !email || !password) {
         showAuthMessage("Please fill all fields.");
@@ -247,9 +285,10 @@ function register() {
     showAuthMessage("Registration successful. Please login.");
 }
 
-function login() {
-    const email = document.getElementById("email").value.trim().toLowerCase();
-    const password = document.getElementById("password").value;
+function loginStudent() {
+    const email = document.getElementById("studentEmail").value.trim().toLowerCase();
+    const password = document.getElementById("studentPassword").value;
+
     const students = getStudents();
 
     if (!students[email] || students[email].password !== password) {
@@ -259,18 +298,19 @@ function login() {
 
     currentEmail = email;
 
-    document.getElementById("auth").classList.add("hidden");
+    document.getElementById("authSection").classList.add("hidden");
     document.getElementById("dashboard").classList.remove("hidden");
 
-    document.getElementById("welcome").textContent =
+    document.getElementById("welcomeMessage").textContent =
         "Welcome, " + students[email].name;
 
     renderDashboard();
 }
 
-function logout() {
+function logoutStudent() {
     currentEmail = "";
-    document.getElementById("auth").classList.remove("hidden");
+
+    document.getElementById("authSection").classList.remove("hidden");
     document.getElementById("dashboard").classList.add("hidden");
 }
 
@@ -278,34 +318,36 @@ function showAuthMessage(message) {
     document.getElementById("authMessage").textContent = message;
 }
 
-function currentStudent() {
+function getCurrentStudent() {
     const students = getStudents();
     return students[currentEmail];
 }
 
 function addSubject() {
-    const subjectName = document.getElementById("subjectName").value.trim();
+    const name = document.getElementById("newSubject").value.trim();
 
-    if (!subjectName) {
-        alert("Enter a subject name.");
+    if (!name) {
+        alert("Please enter a subject name.");
         return;
     }
 
-    const student = currentStudent();
+    const student = getCurrentStudent();
 
     student.subjects.push({
-        name: subjectName,
+        name: name,
         obtained: 0,
         maximum: 100
     });
 
     saveStudents();
-    document.getElementById("subjectName").value = "";
+
+    document.getElementById("newSubject").value = "";
+
     renderDashboard();
 }
 
 function renderDashboard() {
-    const student = currentStudent();
+    const student = getCurrentStudent();
     const table = document.getElementById("marksTable");
 
     table.innerHTML = "";
@@ -315,16 +357,21 @@ function renderDashboard() {
 
         row.innerHTML = `
             <td>${escapeHTML(subject.name)}</td>
+
             <td>
-                <input type="number" min="0"
+                <input type="number"
+                    min="0"
                     value="${subject.obtained}"
                     id="obtained${index}">
             </td>
+
             <td>
-                <input type="number" min="1"
+                <input type="number"
+                    min="1"
                     value="${subject.maximum}"
                     id="maximum${index}">
             </td>
+
             <td>
                 <button onclick="deleteSubject(${index})">Delete</button>
             </td>
@@ -337,11 +384,16 @@ function renderDashboard() {
 }
 
 function saveMarks() {
-    const student = currentStudent();
+    const student = getCurrentStudent();
 
     for (let i = 0; i < student.subjects.length; i++) {
-        const obtained = Number(document.getElementById("obtained" + i).value);
-        const maximum = Number(document.getElementById("maximum" + i).value);
+        const obtained = Number(
+            document.getElementById("obtained" + i).value
+        );
+
+        const maximum = Number(
+            document.getElementById("maximum" + i).value
+        );
 
         if (
             !Number.isFinite(obtained) ||
@@ -350,7 +402,7 @@ function saveMarks() {
             obtained < 0 ||
             obtained > maximum
         ) {
-            alert("Please enter valid marks. Obtained marks cannot exceed maximum marks.");
+            alert("Enter valid marks. Obtained marks cannot exceed maximum marks.");
             return;
         }
 
@@ -366,9 +418,12 @@ function saveMarks() {
 }
 
 function deleteSubject(index) {
-    if (!confirm("Delete this subject?")) return;
+    if (!confirm("Are you sure you want to delete this subject?")) {
+        return;
+    }
 
-    const student = currentStudent();
+    const student = getCurrentStudent();
+
     student.subjects.splice(index, 1);
 
     saveStudents();
@@ -376,7 +431,7 @@ function deleteSubject(index) {
 }
 
 function calculateSummary() {
-    const student = currentStudent();
+    const student = getCurrentStudent();
 
     let obtainedTotal = 0;
     let maximumTotal = 0;
@@ -386,7 +441,7 @@ function calculateSummary() {
         maximumTotal += Number(subject.maximum);
     });
 
-    const percentage = maximumTotal > 0
+    const percent = maximumTotal > 0
         ? (obtainedTotal / maximumTotal) * 100
         : 0;
 
@@ -397,46 +452,62 @@ function calculateSummary() {
         obtainedTotal + " / " + maximumTotal;
 
     document.getElementById("percentage").textContent =
-        percentage.toFixed(2) + "%";
+        percent.toFixed(2) + "%";
 
     document.getElementById("grade").textContent =
-        getGrade(percentage);
+        getGrade(percent);
 
-    const performance = document.getElementById("performance");
-    performance.innerHTML = "";
+    renderPerformance();
+}
+
+function getGrade(percent) {
+    if (percent >= 90) return "A+";
+    if (percent >= 80) return "A";
+    if (percent >= 70) return "B";
+    if (percent >= 60) return "C";
+    if (percent >= 50) return "D";
+    if (percent >= 40) return "E";
+    return "F";
+}
+
+function renderPerformance() {
+    const student = getCurrentStudent();
+    const container = document.getElementById("performanceSection");
+
+    container.innerHTML = "";
 
     student.subjects.forEach(subject => {
         const percent = subject.maximum > 0
             ? (subject.obtained / subject.maximum) * 100
             : 0;
 
-        const item = document.createElement("p");
-        item.textContent =
-            subject.name + ": " + percent.toFixed(2) + "%";
+        const title = document.createElement("p");
+        title.textContent =
+            subject.name + " - " + percent.toFixed(2) + "%";
 
-        performance.appendChild(item);
+        const progress = document.createElement("div");
+        progress.className = "progress";
+
+        const bar = document.createElement("div");
+        bar.className = "progress-bar";
+        bar.style.width = Math.min(percent, 100) + "%";
+
+        progress.appendChild(bar);
+        container.appendChild(title);
+        container.appendChild(progress);
     });
-}
-
-function getGrade(percentage) {
-    if (percentage >= 90) return "A+";
-    if (percentage >= 80) return "A";
-    if (percentage >= 70) return "B";
-    if (percentage >= 60) return "C";
-    if (percentage >= 50) return "D";
-    if (percentage >= 40) return "E";
-    return "F";
 }
 
 function saveStudents() {
     const students = getStudents();
-    students[currentEmail] = currentStudent();
+
+    students[currentEmail] = getCurrentStudent();
 
     localStorage.setItem("acadtrack_students", JSON.stringify(students));
 }
 
-function escapeHTML(text) {
-    return String(text).replace(/[&<>"']/g, character => ({
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
@@ -448,6 +519,3 @@ function escapeHTML(text) {
 
 </body>
 </html>
-""";
-    }
-}
